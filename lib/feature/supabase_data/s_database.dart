@@ -4,6 +4,7 @@ import 'package:mivo/core/model/ai_questions.dart';
 import 'package:mivo/core/model/custom_link.dart';
 import 'package:mivo/core/model/personal_info.dart';
 import 'package:mivo/core/model/setting_model.dart';
+import 'package:mivo/core/model/social_media.dart';
 import 'package:mivo/feature/supabase_data/s_config.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,10 +12,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseDatabase {
   SupabaseDatabase._();
   static final SupabaseDatabase instance = SupabaseDatabase._();
-  static final supabase = Supabase.instance.client;
-  final database = Supabase.instance.client.from(
-    SupabaseConfig.tablePersonalInfo,
-  );
+  static SupabaseClient get supabase => Supabase.instance.client;
+
   Future<MyInfoModel?> getMyInfo() async {
     final response = await supabase
         .from(SupabaseConfig.tablePersonalInfo)
@@ -23,6 +22,14 @@ class SupabaseDatabase {
     // Empty when the table has no rows or RLS hides them from visitors.
     if (response.isEmpty) return null;
     return MyInfoModel.fromJson(response.first);
+  }
+
+  Future<SocialMedia?> getSocialMedia() async {
+    final response = await supabase
+        .from(SupabaseConfig.tableSocialMedia)
+        .select()
+        .limit(1);
+    return response.isEmpty ? null : SocialMedia.fromJson(response.first);
   }
 
   Future<SettingModel?> getSettings() async {

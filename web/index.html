@@ -1,38 +1,60 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
+    The `flutter build web --base-href` value replaces this placeholder.
+    https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
   -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+
+  <title>Mahmoud Reda · Flutter developer</title>
+  <meta name="description" content="Flutter developer in Mansoura, Egypt. Ask Mivo, my AI assistant, about my work instead of reading a CV.">
+  <meta name="theme-color" content="#111214">
+  <meta name="color-scheme" content="dark">
+
+  <!-- Link previews (WhatsApp, LinkedIn, Slack…) -->
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Mahmoud Reda · Flutter developer">
+  <meta property="og:description" content="Ask Mivo, my AI assistant, about my work instead of reading a CV.">
+  <meta property="og:url" content="https://mahmoudreda0o0.github.io/personal_website_v2/">
+  <meta property="og:image" content="https://mahmoudreda0o0.github.io/personal_website_v2/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="personal_website_v2">
+  <meta name="apple-mobile-web-app-title" content="Mivo">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>personal_website_v2</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Shown while the app downloads, instead of a blank white page. -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #111214; }
+    #boot {
+      position: fixed; inset: 0; display: flex; align-items: center;
+      justify-content: center; padding: 0 24px; text-align: center;
+      font: 400 14px/22px ui-monospace, Menlo, Consolas, monospace;
+      color: #A39F98;
+    }
+    #boot b { color: #ECEAE6; font-weight: 400; }
+  </style>
 </head>
 <body>
+  <div id="boot"><p><b>Mahmoud Reda</b> · Flutter developer</p></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var boot = document.getElementById('boot');
+      if (boot) boot.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

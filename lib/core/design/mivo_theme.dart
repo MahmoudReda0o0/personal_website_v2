@@ -50,6 +50,16 @@ class MivoTheme {
       fontWeight: FontWeight.w500,
     );
 
+    // Keyboard focus: a solid 2px ring, on every button.
+    ButtonStyle withFocusRing(ButtonStyle style, Color ring, [Color? rest]) =>
+        style.copyWith(
+          side: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.focused)
+                ? BorderSide(color: ring, width: 2)
+                : BorderSide(color: rest ?? Colors.transparent),
+          ),
+        );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -81,33 +91,44 @@ class MivoTheme {
         focusedErrorBorder: border(c.danger, 2),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: c.accent,
-          foregroundColor: c.onAccent,
-          minimumSize: buttonSize,
-          padding: buttonPadding,
-          shape: buttonShape,
-          textStyle: buttonText,
-          elevation: 0,
+        style: withFocusRing(
+          FilledButton.styleFrom(
+            backgroundColor: c.accent,
+            foregroundColor: c.onAccent,
+            disabledBackgroundColor: c.accent.withValues(alpha: 0.45),
+            disabledForegroundColor: c.onAccent.withValues(alpha: 0.6),
+            minimumSize: buttonSize,
+            padding: buttonPadding,
+            shape: buttonShape,
+            textStyle: buttonText,
+            elevation: 0,
+          ),
+          c.ink,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: c.ink,
-          side: BorderSide(color: c.lineControl),
-          minimumSize: buttonSize,
-          padding: buttonPadding,
-          shape: buttonShape,
-          textStyle: buttonText,
+        style: withFocusRing(
+          OutlinedButton.styleFrom(
+            foregroundColor: c.ink,
+            minimumSize: buttonSize,
+            padding: buttonPadding,
+            shape: buttonShape,
+            textStyle: buttonText,
+          ),
+          c.accentInk,
+          c.lineControl,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: c.ink,
-          minimumSize: buttonSize,
-          padding: buttonPadding,
-          shape: buttonShape,
-          textStyle: buttonText,
+        style: withFocusRing(
+          TextButton.styleFrom(
+            foregroundColor: c.ink,
+            minimumSize: buttonSize,
+            padding: buttonPadding,
+            shape: buttonShape,
+            textStyle: buttonText,
+          ),
+          c.accentInk,
         ),
       ),
       textSelectionTheme: TextSelectionThemeData(
@@ -118,6 +139,24 @@ class MivoTheme {
       focusColor: c.accentWash,
       hoverColor: c.surfaceRaised,
       splashFactory: NoSplash.splashFactory,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: c.lineControl,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(MivoRadius.md),
+          ),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: c.surfaceRaised,
+          borderRadius: MivoRadius.xsAll,
+          border: Border.all(color: c.line),
+        ),
+        textStyle: MivoText.small.copyWith(color: c.ink, fontSize: 13),
+      ),
       extensions: <ThemeExtension<dynamic>>[c],
     );
   }

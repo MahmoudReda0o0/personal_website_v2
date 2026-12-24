@@ -1,4 +1,5 @@
-// lib/shared/models/social_media.dart
+/// Mahmoud's public links, from the `social_media` table.
+/// An empty value means "don't show it".
 class SocialMedia {
   final String whatsapp;
   final String facebook;
@@ -6,31 +7,47 @@ class SocialMedia {
   final String github;
   final String email;
 
-  SocialMedia({
-    required this.whatsapp,
-    required this.facebook,
-    required this.linkedin,
-    required this.github,
-    required this.email,
+  const SocialMedia({
+    this.whatsapp = '',
+    this.facebook = '',
+    this.linkedin = '',
+    this.github = '',
+    this.email = '',
   });
 
   factory SocialMedia.fromJson(Map<String, dynamic> json) {
+    String read(String key) => (json[key] ?? '').toString().trim();
     return SocialMedia(
-      whatsapp: json['whats_app'] ?? '',
-      facebook: json['facebook'] ?? '',
-      linkedin: json['linkedin'] ?? '',
-      github: json['github'] ?? '',
-      email: json['email'] ?? '',
+      whatsapp: read('whats_app'),
+      facebook: read('facebook'),
+      linkedin: read('linkedin'),
+      github: read('github'),
+      email: read('email'),
     );
   }
 
-  factory SocialMedia.defaultSocialMedia() {
-    return SocialMedia(
-      whatsapp: '',
-      facebook: '',
-      linkedin: '',
-      github: '',
-      email: '',
-    );
+  /// Shown until the table loads, or if it can't be reached.
+  static const SocialMedia fallback = SocialMedia(
+    github: 'https://github.com/MahmoudReda0o0',
+  );
+
+  String get githubUrl =>
+      github.isEmpty ? fallback.github : _webUrl(github);
+
+  String? get linkedinUrl => linkedin.isEmpty ? null : _webUrl(linkedin);
+
+  /// Accepts a full wa.me link or a phone number, local (01…) or not.
+  String? get whatsappUrl {
+    if (whatsapp.isEmpty) return null;
+    if (whatsapp.contains('/')) return _webUrl(whatsapp);
+    var digits = whatsapp.replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('00')) digits = digits.substring(2);
+    if (digits.length == 11 && digits.startsWith('01')) digits = '2$digits';
+    return digits.isEmpty ? null : 'https://wa.me/$digits';
   }
+
+  String? get emailUrl => email.contains('@') ? 'mailto:$email' : null;
+
+  static String _webUrl(String value) =>
+      value.startsWith('http') ? value : 'https://$value';
 }

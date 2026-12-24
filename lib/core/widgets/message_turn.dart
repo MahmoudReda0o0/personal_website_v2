@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_linkify/flutter_linkify.dart';
 
 import '../design/mivo_colors.dart';
 import '../design/mivo_text.dart';
 import '../design/mivo_tokens.dart';
 import 'mivo_button.dart';
 import 'mivo_chip.dart';
+import 'mivo_paragraph.dart';
 
 /// The visitor's question: a speaker label, then the text on accent-wash.
 /// Not a chat bubble with a tail, and no avatar for the visitor.
@@ -31,7 +33,7 @@ class QuestionTurn extends StatelessWidget {
             color: c.accentWash,
             borderRadius: MivoRadius.smAll,
           ),
-          child: Text(text, style: MivoText.body.copyWith(color: c.ink)),
+          child: MivoParagraph(text, style: MivoText.body),
         ),
       ],
     );
@@ -52,6 +54,7 @@ class AnswerTurn extends StatelessWidget {
     required String this.text,
     this.followUps = const [],
     this.onFollowUp,
+    this.onOpenLink,
     this.avatar,
     this.speaker = 'Mivo',
   }) : kind = AnswerKind.answer,
@@ -72,6 +75,7 @@ class AnswerTurn extends StatelessWidget {
        text = null,
        followUps = const [],
        onFollowUp = null,
+       onOpenLink = null,
        onRetry = null,
        onContact = null,
        contactLabel = null,
@@ -93,12 +97,16 @@ class AnswerTurn extends StatelessWidget {
   }) : kind = AnswerKind.error,
        followUps = const [],
        onFollowUp = null,
+       onOpenLink = null,
        thinkingLabel = 'Mivo is thinking';
 
   final AnswerKind kind;
   final String? text;
   final List<String> followUps;
   final ValueChanged<String>? onFollowUp;
+
+  /// Opens a web or mail link found in the answer.
+  final ValueChanged<String>? onOpenLink;
   final VoidCallback? onRetry;
   final VoidCallback? onContact;
   final String? contactLabel;
@@ -111,14 +119,30 @@ class AnswerTurn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.mivoColors;
-    final bodyStyle = MivoText.body.copyWith(color: c.ink);
+    final bodyStyle = MivoText.forText(
+      MivoText.body,
+      text ?? '',
+    ).copyWith(color: c.ink);
+    final direction = MivoText.directionOf(text ?? '');
 
     final Widget content = switch (kind) {
       AnswerKind.thinking => _ThinkingDots(label: thinkingLabel),
       AnswerKind.answer => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(text!, style: bodyStyle),
+          SelectionArea(
+            child: Linkify(
+              text: text!,
+              textDirection: direction,
+              style: bodyStyle,
+              linkStyle: bodyStyle.copyWith(
+                color: c.accentInk,
+                decoration: TextDecoration.underline,
+                decorationColor: c.accentInk,
+              ),
+              onOpen: (link) => onOpenLink?.call(link.url),
+            ),
+          ),
           if (followUps.isNotEmpty) ...[
             const SizedBox(height: MivoSpace.s3),
             MivoChipWrap(
@@ -149,6 +173,7 @@ class AnswerTurn extends StatelessWidget {
                 TextSpan(text: text),
               ],
             ),
+            textDirection: direction,
             style: bodyStyle,
           ),
           const SizedBox(height: MivoSpace.s3),

@@ -23,8 +23,8 @@ class MyInfoModel {
   factory MyInfoModel.defaultMyInfo() {
     return MyInfoModel(
       id: 0,
-      name: 'Ahmed Reda',
-      job: 'Back end Developer',
+      name: 'Mahmoud Reda',
+      job: 'Flutter Developer',
       age: 25,
     );
   }

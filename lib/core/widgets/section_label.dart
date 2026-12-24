@@ -24,6 +24,8 @@ class SectionLabel extends StatelessWidget {
           TextSpan(text: text.toUpperCase()),
         ],
       ),
+      // Reads as code, so it stays left-to-right on Arabic pages too.
+      textDirection: TextDirection.ltr,
       style: MivoText.label.copyWith(color: c.inkMuted),
     );
   }

@@ -26,4 +26,11 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter build web --release --base-href /personal_website_v2/
+      # Self-contained (no CDN), so the uploaded build can be opened offline:
+      # unzip it into a folder named personal_website_v2 and serve its parent.
+      - run: flutter build web --release --no-web-resources-cdn --base-href /personal_website_v2/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+          retention-days: 3

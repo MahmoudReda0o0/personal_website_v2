@@ -11,24 +11,21 @@ import 'package:mivo/feature/supabase_data/s_database.dart';
 import 'package:mivo/feature/supabase_data/s_function.dart';
 
 class AppProvider extends ChangeNotifier {
-  final database = SupabaseDatabase.instance;
+  SupabaseDatabase get database => SupabaseDatabase.instance;
   SupabaseFunction supabaseFunction = SupabaseFunction();
 
   bool isLoading = false;
-  List<SocialMedia> socialData = <SocialMedia>[];
+  SocialMedia social = SocialMedia.fallback;
   MyInfoModel personalInfo = MyInfoModel.defaultMyInfo();
   SettingModel setting = SettingModel.defaultSetting();
   List<QuestionModel> questions = <QuestionModel>[];
 
   /// Single entry point for all app startup logic.
   ///
-  /// Called once from [InitScreen] before the first screen is shown.
-  Future<void> initializeApp() async {
-    // Web-only version check would go here, e.g.:
-    //   if (kIsWeb) await checkWebVersion();
-    // (no such method exists in the codebase yet — add it here when needed.)
-    await getInitData();
-  }
+  /// The admin app awaits it in [InitScreen]. The website shows itself first
+  /// and calls this in the background, so a slow or paused Supabase project
+  /// never keeps a visitor waiting.
+  Future<void> initializeApp() => getInitData();
 
   /// Startup must never get stuck: each request has a time limit and its own
   /// error handling, and on failure the defaults stay in place.
@@ -36,6 +33,7 @@ class AppProvider extends ChangeNotifier {
     await Future.wait([
       _safeInit('personal_info', getMyInfoData),
       _safeInit('settings', getSettingData),
+      _safeInit('social_media', getSocialData),
     ]);
   }
 
@@ -55,6 +53,13 @@ class AppProvider extends ChangeNotifier {
       personalInfo = data;
       notifyListeners();
     }
+    notifyListeners();
+  }
+
+  Future<void> getSocialData() async {
+    final data = await database.getSocialMedia();
+    if (data == null) return;
+    social = data;
     notifyListeners();
   }
 

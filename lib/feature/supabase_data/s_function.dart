@@ -3,8 +3,8 @@ import 'package:mivo/core/model/ai_chat_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseFunction {
-  // Get a reference to the functions client
-  final functions = Supabase.instance.client.functions;
+  FunctionsClient get functions => Supabase.instance.client.functions;
+
   Future<void> testApi() async {
     final response = await functions.invoke(
       'hello-world',

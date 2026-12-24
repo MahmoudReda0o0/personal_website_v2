@@ -9,7 +9,7 @@ import 'package:mivo/core/custom_widgets/custom_text/custom_text.dart';
 import 'package:mivo/feature/provider/app_provider.dart';
 import 'package:mivo/feature/screen/admin_login_screen.dart';
 import 'package:mivo/feature/screen/custom_links_screen.dart';
-import 'package:mivo/feature/screen/website_screen.dart';
+import 'package:mivo/website/website_screen.dart';
 import 'package:mivo/feature/supabase_data/s_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';

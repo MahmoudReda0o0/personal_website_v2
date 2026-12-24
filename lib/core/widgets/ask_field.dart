@@ -17,7 +17,8 @@ class AskField extends StatefulWidget {
     required this.controller,
     required this.onSubmit,
     this.busy = false,
-    this.hintText = 'e.g. Has he shipped an app to the stores?',
+    this.focusNode,
+    this.hintText = 'e.g. Which apps has he shipped?',
     this.fieldLabel = 'Ask Mivo about Mahmoud',
     this.sendLabel = 'Send question',
   });
@@ -25,6 +26,9 @@ class AskField extends StatefulWidget {
   final TextEditingController controller;
   final ValueChanged<String> onSubmit;
   final bool busy;
+
+  /// Lets the screen move focus here; the field makes its own if null.
+  final FocusNode? focusNode;
   final String hintText;
 
   /// Read by screen readers; the field has no visible label.
@@ -38,7 +42,8 @@ class AskField extends StatefulWidget {
 }
 
 class _AskFieldState extends State<AskField> {
-  final FocusNode _focus = FocusNode();
+  FocusNode? _ownFocus;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
   @override
   void initState() {
@@ -50,9 +55,8 @@ class _AskFieldState extends State<AskField> {
 
   @override
   void dispose() {
-    _focus
-      ..removeListener(_onFocusChange)
-      ..dispose();
+    _focus.removeListener(_onFocusChange);
+    _ownFocus?.dispose();
     super.dispose();
   }
 

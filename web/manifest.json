@@ -1,12 +1,12 @@
 {
-    "name": "personal_website_v2",
-    "short_name": "personal_website_v2",
+    "name": "Mahmoud Reda · Flutter developer",
+    "short_name": "Mivo",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#111214",
+    "theme_color": "#111214",
+    "description": "Ask Mivo, my AI assistant, about my work instead of reading a CV.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

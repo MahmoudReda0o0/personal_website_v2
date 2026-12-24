@@ -17,9 +17,18 @@ class MivoAiProvider extends ChangeNotifier {
   String question = '';
   String answer = '';
   bool isLoading = false;
-  SupabaseFunction supabaseFunction = SupabaseFunction();
-  MivoState mivoState = MivoState.loading;
-  String mivoImage = AppImage.m_success;
+
+  /// True when the last question got no answer; the page then offers a retry.
+  bool failed = false;
+
+  MivoAiProvider({SupabaseFunction? functions})
+    : supabaseFunction = functions ?? SupabaseFunction();
+
+  final SupabaseFunction supabaseFunction;
+  MivoState mivoState = MivoState.success;
+
+  /// The picture for Mivo's current state.
+  String get mivoImage => AppImage.mivo(mivoState);
 
   /// Follow-up questions returned with the latest answer.
   List<String> suggestions = <String>[];
@@ -45,9 +54,20 @@ class MivoAiProvider extends ChangeNotifier {
     ],
   };
 
-  /// 'ar' for Arabic browsers, 'en' for everyone else.
+  /// Set when the visitor switches the language from the header.
+  String? _chosenLang;
+
+  /// 'ar' for Arabic browsers, 'en' for everyone else, unless the visitor
+  /// chose a language.
   String get visitorLang =>
-      PlatformDispatcher.instance.locale.languageCode == 'ar' ? 'ar' : 'en';
+      _chosenLang ??
+      (PlatformDispatcher.instance.locale.languageCode == 'ar' ? 'ar' : 'en');
+
+  void setLanguage(String lang) {
+    if (lang == visitorLang) return;
+    _chosenLang = lang;
+    loadStarterQuestions(); // Notifies with the ready-made list first.
+  }
 
   // ---------------------- Personal link (?c=code) ----------------------
 
@@ -105,7 +125,7 @@ class MivoAiProvider extends ChangeNotifier {
       final fromDb = await SupabaseDatabase.instance.getSuggestedQuestions(
         lang,
       );
-      if (fromDb.isNotEmpty) {
+      if (fromDb.isNotEmpty && lang == visitorLang) {
         starterQuestions = fromDb;
         notifyListeners();
       }
@@ -121,30 +141,30 @@ class MivoAiProvider extends ChangeNotifier {
     this.question = text;
     answer = '';
     suggestions = <String>[];
+    failed = false;
     isLoading = true;
-    updateMivoState(MivoState.loading);
-    notifyListeners();
+    updateMivoState(MivoState.thinking);
 
     try {
-      final reply = await supabaseFunction.askMivoV2(text, linkCode: linkCode);
+      final reply = await supabaseFunction
+          .askMivoV2(text, linkCode: linkCode)
+          .timeout(_answerTimeout);
+      if (reply.answer.trim().isEmpty) throw StateError('empty answer');
       answer = reply.answer;
       suggestions = reply.suggestions;
       isLoading = false;
       updateMivoState(MivoState.success);
-      notifyListeners();
       // Saving the Q&A must not delay showing the answer.
       unawaited(addQuestion(text, reply.answer));
     } catch (e) {
       log('ask_mivo_v2_error: $e');
-      answer = _isArabic(text)
-          ? 'معلش، حصلت مشكلة وأنا بفكر 😅 جرّب تسأل تاني بعد ثواني.'
-          : 'Sorry, I had trouble thinking just now 😅 Please try again in a few seconds.';
-      suggestions = <String>[text];
+      failed = true;
       isLoading = false;
       updateMivoState(MivoState.sad);
-      notifyListeners();
     }
   }
+
+  static const Duration _answerTimeout = Duration(seconds: 45);
 
   /// Clears the current Q&A (used by the website's hot restart).
   void resetConversation() {
@@ -152,6 +172,7 @@ class MivoAiProvider extends ChangeNotifier {
     question = '';
     answer = '';
     suggestions = <String>[];
+    failed = false;
     updateMivoState(MivoState.success);
   }
 
@@ -163,12 +184,8 @@ class MivoAiProvider extends ChangeNotifier {
     }
   }
 
-  static bool _isArabic(String s) => RegExp(r'[؀-ۿ]').hasMatch(s);
-
   void updateMivoState(MivoState state) {
     mivoState = state;
-    mivoImage = "${AppImage.imageMivoUrl}/${mivoState.name.toLowerCase()}.png";
-    log('Mivo_Image: $mivoImage');
     notifyListeners();
   }
 }

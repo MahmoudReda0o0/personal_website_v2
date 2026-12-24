@@ -15,6 +15,7 @@ class MivoText {
 
   static const List<String> _sansFallback = [arabic];
   static const List<String> _arabicFallback = [sans];
+  static const List<String> _monoFallback = [sans, arabic];
 
   /// The name in the hero, once per page.
   static const TextStyle display = TextStyle(
@@ -85,6 +86,7 @@ class MivoText {
   /// Identifiers, the dev bar, links row, score line.
   static const TextStyle code = TextStyle(
     fontFamily: mono,
+    fontFamilyFallback: _monoFallback,
     fontSize: 14,
     height: 22 / 14,
     fontWeight: FontWeight.w400,
@@ -93,9 +95,41 @@ class MivoText {
   /// Section eyebrows and speaker labels. Write the text in upper case.
   static const TextStyle label = TextStyle(
     fontFamily: mono,
+    fontFamilyFallback: _monoFallback,
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.06 * 12,
   );
+
+  // ---------------------------- Arabic ----------------------------
+
+  static final RegExp _arabicLetters = RegExp(r'[\u0600-\u06FF]');
+  static final RegExp _latinLetters = RegExp(r'[A-Za-z]');
+
+  /// True when most letters are Arabic, so an Arabic answer that starts
+  /// with "Blue HR" still reads right-to-left, and an English message with
+  /// a few Arabic words still reads left-to-right.
+  static bool isArabic(String text) {
+    final ar = _arabicLetters.allMatches(text).length;
+    return ar > 0 && ar >= _latinLetters.allMatches(text).length;
+  }
+
+  static TextDirection directionOf(String text) =>
+      isArabic(text) ? TextDirection.rtl : TextDirection.ltr;
+
+  /// [style] adjusted for the script of [text]. Arabic gets its own family,
+  /// looser lines and no letter spacing, which would break joined letters.
+  /// Mono styles are for code and stay as they are.
+  static TextStyle forText(TextStyle style, String text) {
+    if (style.fontFamily == mono || !isArabic(text)) return style;
+    if (style == body) return bodyAr;
+    final height = (style.height ?? 1.4) * 1.12;
+    return style.copyWith(
+      fontFamily: arabic,
+      fontFamilyFallback: _arabicFallback,
+      letterSpacing: 0,
+      height: height,
+    );
+  }
 }
