@@ -31,7 +31,7 @@ void main() {
   });
 
   group('MivoText', () {
-    test('direction follows the majority of the letters', () {
+    test('direction follows the words, not the brand names in them', () {
       expect(MivoText.directionOf('Hello'), TextDirection.ltr);
       expect(MivoText.directionOf('أهلًا'), TextDirection.rtl);
       expect(
@@ -40,6 +40,18 @@ void main() {
       );
       expect(
         MivoText.directionOf('He built Wird (ورد), an azkar app'),
+        TextDirection.ltr,
+      );
+      expect(
+        MivoText.directionOf('مبني بـ Flutter Web و Supabase.'),
+        TextDirection.rtl,
+      );
+      expect(
+        MivoText.directionOf('بيستخدم Bloc, Provider, GetX, Riverpod'),
+        TextDirection.rtl,
+      );
+      expect(
+        MivoText.directionOf('ورد is an azkar app that he built'),
         TextDirection.ltr,
       );
       expect(MivoText.directionOf('123'), TextDirection.ltr);

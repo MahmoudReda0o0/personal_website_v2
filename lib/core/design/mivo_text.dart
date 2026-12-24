@@ -104,15 +104,20 @@ class MivoText {
 
   // ---------------------------- Arabic ----------------------------
 
-  static final RegExp _arabicLetters = RegExp(r'[\u0600-\u06FF]');
-  static final RegExp _latinLetters = RegExp(r'[A-Za-z]');
+  static final RegExp _arabicWord = RegExp(r'[\u0600-\u06FF]+');
+  static final RegExp _latinWord = RegExp(r'[A-Za-z][A-Za-z0-9_./-]*');
 
-  /// True when most letters are Arabic, so an Arabic answer that starts
-  /// with "Blue HR" still reads right-to-left, and an English message with
-  /// a few Arabic words still reads left-to-right.
+  /// Whether [text] reads as Arabic. Counts words rather than letters, and
+  /// leans Arabic when the text starts in Arabic: Arabic about software is
+  /// full of names like "Flutter Web" and "Supabase". An English sentence
+  /// that starts with one Arabic name still reads as English.
   static bool isArabic(String text) {
-    final ar = _arabicLetters.allMatches(text).length;
-    return ar > 0 && ar >= _latinLetters.allMatches(text).length;
+    final arabic = _arabicWord.allMatches(text);
+    if (arabic.isEmpty) return false;
+    final latin = _latinWord.allMatches(text);
+    if (arabic.length >= latin.length) return true;
+    final startsArabic = arabic.first.start < latin.first.start;
+    return startsArabic && arabic.length * 4 >= latin.length;
   }
 
   static TextDirection directionOf(String text) =>

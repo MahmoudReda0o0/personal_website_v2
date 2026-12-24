@@ -140,6 +140,7 @@ class _DevToolsLayerState extends State<DevToolsLayer>
       (d) => d.inspecting,
     );
     final isArabic = SiteLanguage.of(context).isArabic;
+    final compact = MivoLayout.isCompact(MediaQuery.sizeOf(context).width);
 
     return Stack(
       // Fill the body like the page did before, so overlays sit at the
@@ -225,8 +226,11 @@ class _DevToolsLayerState extends State<DevToolsLayer>
         ),
 
         // Toolbar.
+        // On phones it sits at the start side: the ask field's Send button is
+        // at the end side, and the bar must never cover it.
         PositionedDirectional(
-          end: MediaQuery.sizeOf(context).width < 600 ? 12 : MivoSpace.s6,
+          start: compact ? 12 : null,
+          end: compact ? null : MivoSpace.s6,
           bottom: 12,
           child: SafeArea(
             top: false,

@@ -179,7 +179,11 @@ class AnswerTurn extends StatelessWidget {
           const SizedBox(height: MivoSpace.s3),
           MivoChipWrap(
             children: [
-              MivoChip(label: retryLabel, onPressed: onRetry, showPrompt: false),
+              MivoButton(
+                label: retryLabel,
+                onPressed: onRetry,
+                variant: MivoButtonVariant.secondary,
+              ),
               if (onContact != null && contactLabel != null)
                 MivoButton(
                   label: contactLabel!,

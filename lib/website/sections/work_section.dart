@@ -117,10 +117,13 @@ class _WorkRow extends StatelessWidget {
               SizedBox(width: 168, child: name),
               Expanded(child: about),
               const SizedBox(width: MivoSpace.s8),
-              SizedBox(width: 312, child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: stack,
-              )),
+              SizedBox(
+                width: 208,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: stack,
+                ),
+              ),
               const SizedBox(width: MivoSpace.s8),
               ask,
             ],

@@ -37,7 +37,7 @@ class SiteContent {
       nameAr: 'ميفو',
       aboutEn: 'This site: an AI CV you can question.',
       aboutAr: 'هذا الموقع: سيرة ذاتية تسألها.',
-      stack: 'Flutter Web · Supabase Edge Functions',
+      stack: 'Flutter Web · Supabase',
     ),
   ];
 }
