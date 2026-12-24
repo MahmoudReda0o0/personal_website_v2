@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -29,15 +29,4 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter build web --release --no-web-resources-cdn --base-href /personal_website_v2/
-
-      # Temporary, for reviewing the redesign. Removed when it's merged.
-      - name: Save the build for review
-        if: github.ref == 'refs/heads/redesign-mivo'
-        run: |
-          cd build/web
-          git init -q
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Review build of ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/review/web
+      - run: flutter build web --release --base-href /personal_website_v2/
