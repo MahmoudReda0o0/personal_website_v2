@@ -139,6 +139,9 @@ class MivoTheme {
       focusColor: c.accentWash,
       hoverColor: c.surfaceRaised,
       splashFactory: NoSplash.splashFactory,
+      // Desktop browsers get compact controls by default, which would shrink
+      // every button 8px below the design system's sizes.
+      visualDensity: VisualDensity.standard,
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,

@@ -42,6 +42,25 @@ void main() {
       );
     });
 
+    testWidgets(
+      'keeps its size on desktop',
+      (tester) async {
+        await tester.pumpWidget(
+          host(
+            Column(
+              children: [
+                MivoButton(label: 'Download CV', onPressed: () {}),
+                MivoChip(label: 'A question?', onPressed: () {}),
+              ],
+            ),
+          ),
+        );
+        expect(tester.getSize(find.byType(MivoButton)).height, 44);
+        expect(tester.getSize(find.byType(MivoChip)).height, 40);
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
+
     testWidgets('is disabled when onPressed is null', (tester) async {
       await tester.pumpWidget(
         host(const MivoButton(label: 'Download CV', onPressed: null)),
