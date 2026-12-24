@@ -44,6 +44,7 @@ class MivoTheme {
 
     const buttonShape = RoundedRectangleBorder(borderRadius: MivoRadius.smAll);
     const buttonSize = Size(MivoLayout.tapTarget, MivoLayout.tapTarget);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: MivoSpace.s4);
     final buttonText = MivoText.body.copyWith(
       fontSize: 15,
       fontWeight: FontWeight.w500,
@@ -84,6 +85,7 @@ class MivoTheme {
           backgroundColor: c.accent,
           foregroundColor: c.onAccent,
           minimumSize: buttonSize,
+          padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
           elevation: 0,
@@ -94,6 +96,7 @@ class MivoTheme {
           foregroundColor: c.ink,
           side: BorderSide(color: c.lineControl),
           minimumSize: buttonSize,
+          padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
         ),
@@ -102,6 +105,7 @@ class MivoTheme {
         style: TextButton.styleFrom(
           foregroundColor: c.ink,
           minimumSize: buttonSize,
+          padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
         ),
