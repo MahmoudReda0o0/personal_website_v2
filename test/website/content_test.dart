@@ -1,10 +1,9 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mivo/core/app/app_image.dart';
 import 'package:mivo/core/design/mivo_text.dart';
 import 'package:mivo/core/model/social_media.dart';
 import 'package:mivo/feature/provider/ai_provider.dart';
-import 'package:flutter/services.dart';
 
 void main() {
   group('SocialMedia', () {
