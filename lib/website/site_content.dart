@@ -7,8 +7,10 @@ class SiteContent {
 
   static const String nameAr = 'محمود رضا';
 
+  /// Points at `main` by name, so it opens the source and the README
+  /// whatever the repo's default branch is.
   static const String repoUrl =
-      'https://github.com/MahmoudReda0o0/personal_website_v2';
+      'https://github.com/MahmoudReda0o0/personal_website_v2/tree/main';
 
   /// Link to the CV as a PDF. The "Download CV" button shows once it's set.
   static const String cvUrl = '';
