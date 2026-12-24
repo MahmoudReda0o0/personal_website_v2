@@ -142,6 +142,8 @@ class MivoTheme {
       // Desktop browsers get compact controls by default, which would shrink
       // every button 8px below the design system's sizes.
       visualDensity: VisualDensity.standard,
+      // Buttons are 44px already; no invisible padding around them.
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
