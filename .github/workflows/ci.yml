@@ -1,0 +1,29 @@
+# Checks every branch except the deploy branches: analyze + tests.
+# Deploying stays in deploy-gh-pages.yml (main only).
+name: CI
+
+on:
+  push:
+    branches-ignore: [main, gh-pages, gh-pages-build-log]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build web --release --base-href /personal_website_v2/
