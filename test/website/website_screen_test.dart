@@ -308,6 +308,22 @@ void main() {
       expect(find.text('Play'), findsOneWidget);
     });
 
+    testWidgets('a long name keeps clear of the description', (tester) async {
+      const name = 'Service booking apps and more';
+      const about = 'Book workers by the hour.';
+      await open(
+        tester,
+        size: const Size(1440, 900),
+        withProjects: FakeProjects([
+          const Project(id: 1, slug: 'x', nameEn: name, aboutEn: about),
+        ]),
+      );
+      final gap =
+          tester.getTopLeft(paragraph(about)).dx -
+          tester.getTopRight(paragraph(name)).dx;
+      expect(gap, greaterThanOrEqualTo(16));
+    });
+
     for (final width in [360.0, 768.0, 1440.0]) {
       testWidgets('long text fits at ${width.toInt()}px', (tester) async {
         final long = Project(

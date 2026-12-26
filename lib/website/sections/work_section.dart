@@ -152,6 +152,7 @@ class _WorkRow extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(width: 168, child: name),
+              const SizedBox(width: MivoSpace.s6),
               Expanded(child: about),
               const SizedBox(width: MivoSpace.s8),
               SizedBox(
@@ -206,6 +207,7 @@ class _LoadingRows extends StatelessWidget {
                       child: bar(72),
                     ),
                   ),
+                  const SizedBox(width: MivoSpace.s6),
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
