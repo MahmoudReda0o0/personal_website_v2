@@ -102,40 +102,63 @@ create policy "Admin deletes project images"
 on storage.objects for delete to authenticated
 using (bucket_id = 'project-images' and (select public.is_admin()));
 
--- The projects to start with. Everything here can be edited, reordered or
--- hidden from the admin app afterwards.
+-- The projects to start with, from his CV (ai_context) and his repos.
+-- Everything here can be edited, reordered or hidden from the admin app.
 insert into public.projects
-  (slug, name_en, name_ar, about_en, about_ar, role_en, role_ar,
-   story_en, story_ar, stack, github_url, in_progress, is_visible, sort_order)
+  (sort_order, is_visible, in_progress, slug, name_en, name_ar, stack,
+   github_url, about_en, about_ar, role_en, role_ar, story_en, story_ar)
 values
-  ('wird', 'Wird', 'ورد',
+  (0, true, false, 'service-booking-apps',
+   'Service booking apps', 'تطبيقات حجز الخدمات',
+   array['Flutter', 'Odoo API', 'HyperPay'], null,
+   'Saudi apps for booking cleaners, cooks and other workers by the hour or per person. Live on Google Play and the App Store.',
+   'تطبيقات للسوق السعودي لحجز عمال النظافة والطبخ وغيرهم بالساعة أو بالفرد، منشورة على Google Play و App Store.',
+   'At Excellent Protection, in a team of 10: HyperPay payments, biometric login, new features end to end, and the releases to both stores.',
+   'في Excellent Protection ضمن فريق من 10: مدفوعات HyperPay، والدخول بالبصمة، وميزات جديدة من البداية للنهاية، والنشر على المتجرين.',
+   '', ''),
+  (1, true, false, 'wird', 'Wird', 'ورد',
+   array['Flutter', 'Bloc', 'Supabase'],
+   'https://github.com/MahmoudReda0o0/wird',
    'Azkar, prayer times and a qibla compass for Android. It needs no internet.',
    'أذكار ومواقيت صلاة وبوصلة قبلة على أندرويد، ويعمل بدون إنترنت.',
    '', '',
    'The adhan has to sound when nobody opens the app and the phone is on silent. Wird schedules ten days of adhans ahead, renews them every day in the background, and can play them on the alarm volume.',
-   'يجب أن يعمل الأذان حتى لو لم يُفتح التطبيق وكان الهاتف صامتًا. لذلك يجدول ورد أذان عشرة أيام مقدمًا، ويجدده يوميًا في الخلفية، ويمكنه تشغيله على صوت المنبّه.',
-   array['Flutter', 'Bloc', 'Supabase'],
-   'https://github.com/MahmoudReda0o0/wird', false, true, 0),
-  ('blue-hr', 'Blue HR', '',
+   'يجب أن يعمل الأذان حتى لو لم يُفتح التطبيق وكان الهاتف صامتًا. لذلك يجدول ورد أذان عشرة أيام مقدمًا، ويجدده يوميًا في الخلفية، ويمكنه تشغيله على صوت المنبّه.'),
+  (2, true, false, 'blue-hr', 'Blue HR', '',
+   array['Flutter', 'GetX'], null,
    'Tracks workers'' daily check-in and check-out.',
    'يتابع حضور وانصراف العمال يوميًا.',
    'The check-in timer, the notifications list, and the move from setState to GetX controllers.',
    'عدّاد الحضور، وقائمة الإشعارات، والانتقال من setState إلى GetX.',
-   '', '',
-   array['Flutter', 'GetX'], null, false, true, 1),
+   '', ''),
   -- Hidden until he decides to show it: the repo is private.
-  ('zoom-store-admin', 'Zoom Store Admin', '',
+  (3, false, true, 'zoom-store-admin', 'Zoom Store Admin', '',
+   array['Flutter', 'Bloc', 'Dio'], null,
    'The admin app for a men''s fashion store: orders, payments, stock and support.',
    'تطبيق إدارة متجر أزياء رجالي: الطلبات والمدفوعات والمخزون والدعم.',
    'Built alone.', 'بنيته وحدي.',
    'Each admin sees only what their account allows. Home, search and the router all read one permission list, so no screen slips through.',
-   'كل مسؤول يرى ما يسمح به حسابه فقط. الرئيسية والبحث والتنقل تقرأ كلها قائمة صلاحيات واحدة.',
-   array['Flutter', 'Bloc', 'Dio'], null, true, false, 2),
-  ('mivo', 'Mivo', 'ميفو',
+   'كل مسؤول يرى ما يسمح به حسابه فقط. الرئيسية والبحث والتنقل تقرأ كلها قائمة صلاحيات واحدة.'),
+  (4, true, false, 'amal-charity', 'Amal Charity', '',
+   array['Flutter'], null,
+   'Family records for a charity, with a different view for managers, assistants and visitors. Donations by Vodafone Cash and InstaPay.',
+   'سجلات الأسر لجمعية خيرية، بصلاحيات مختلفة للمدير والمساعد والزائر، وتبرعات بفودافون كاش وإنستاباي.',
+   'Freelance, 2024.', 'عمل حر، 2024.', '', ''),
+  (5, true, false, 'anees', 'Anees', '',
+   array['Flutter', 'Azure Speech AI'], null,
+   'Speech games for children aged 1 to 3 with language delays. Azure AI scores their voice exercises.',
+   'ألعاب نطق للأطفال من سنة إلى 3 سنوات ممن لديهم تأخر في الكلام، ويقيّم Azure AI تمارين الصوت.',
+   'Graduation project, 2023.', 'مشروع التخرج، 2023.', '', ''),
+  -- Hidden: it may be the same app as Blue HR.
+  (6, false, false, 'hr-attendance-payroll', 'HR Attendance & Payroll', '',
+   array['Flutter', 'Odoo API', 'Firebase'], null,
+   'Check-in and check-out by face recognition, with attendance, salary and deductions from Odoo.',
+   'حضور وانصراف بالتعرف على الوجه، مع بيانات الحضور والراتب والخصومات من Odoo.',
+   'Freelance, 2025.', 'عمل حر، 2025.', '', ''),
+  (7, true, false, 'mivo', 'Mivo', 'ميفو',
+   array['Flutter Web', 'Supabase', 'Gemini'],
+   'https://github.com/MahmoudReda0o0/personal_website_v2/tree/main',
    'This site: an AI CV you can question.',
    'هذا الموقع: سيرة ذاتية تسألها.',
-   '', '', '', '',
-   array['Flutter Web', 'Supabase'],
-   'https://github.com/MahmoudReda0o0/personal_website_v2/tree/main',
-   false, true, 3)
+   '', '', '', '')
 on conflict (slug) do nothing;
