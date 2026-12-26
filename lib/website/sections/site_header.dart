@@ -15,7 +15,10 @@ class SiteHeader extends StatelessWidget {
     required this.onSwitchLanguage,
   });
 
-  final VoidCallback onAsk, onWork, onPlay, onSwitchLanguage;
+  final VoidCallback onAsk, onPlay, onSwitchLanguage;
+
+  /// Null hides the link, when there are no projects to show.
+  final VoidCallback? onWork;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +60,8 @@ class SiteHeader extends StatelessWidget {
               ),
               if (!compact) ...[
                 _NavLink(label: copy.navAsk, onPressed: onAsk),
-                _NavLink(label: copy.navWork, onPressed: onWork),
+                if (onWork case final onWork?)
+                  _NavLink(label: copy.navWork, onPressed: onWork),
                 _NavLink(label: copy.navPlay, onPressed: onPlay),
                 const SizedBox(width: MivoSpace.s2),
               ],

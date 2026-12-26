@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,7 @@ import 'package:mivo/core/design/mivo_colors.dart';
 import 'package:mivo/core/design/mivo_theme.dart';
 import 'package:mivo/core/model/ai_chat_model.dart';
 import 'package:mivo/core/model/custom_link.dart';
+import 'package:mivo/core/model/project.dart';
 import 'package:mivo/core/model/social_media.dart';
 import 'package:mivo/core/widgets/mivo_widgets.dart';
 import 'package:mivo/feature/provider/ai_provider.dart';
@@ -13,6 +15,9 @@ import 'package:mivo/feature/provider/app_provider.dart';
 import 'package:mivo/feature/supabase_data/s_function.dart';
 import 'package:mivo/website/website_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../fake_projects.dart';
 
 /// Stands in for the Edge Functions. Each question waits until the test
 /// answers it, so the "thinking" state can be checked too.
@@ -40,23 +45,29 @@ class FakeFunctions extends SupabaseFunction {
 }
 
 void main() {
+  late FakeProjects projects;
   late FakeFunctions functions;
   late MivoAiProvider ai;
   late AppProvider app;
 
   /// Supabase is never initialised here, which is also what a paused
-  /// project looks like: the page must work on its built-in content.
+  /// project looks like: the page must work on its built-in content. The
+  /// projects fail to load too, unless [withProjects] says otherwise.
   Future<void> open(
     WidgetTester tester, {
     Size size = const Size(1440, 1000),
     String lang = 'en',
+    FakeProjects? withProjects,
+    Map<String, Object> saved = const {},
   }) async {
+    SharedPreferences.setMockInitialValues(saved);
+    projects = withProjects ?? FakeProjects();
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     functions = FakeFunctions();
     ai = MivoAiProvider(functions: functions)..setLanguage(lang);
-    app = AppProvider();
+    app = AppProvider(projectsRepository: projects);
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -201,6 +212,117 @@ void main() {
     expect(functions.asked, ['Tell me about Blue HR']);
     functions.next.complete(const AiChatModel(answer: 'An app.'));
     await tester.pump(const Duration(milliseconds: 400));
+  });
+
+  group('projects from Supabase', () {
+    const zoom = Project(
+      id: 7,
+      slug: 'zoom-store-admin',
+      nameEn: 'Zoom Store Admin',
+      aboutEn: 'Orders, payments and stock for a fashion store.',
+      stack: ['Flutter', 'Bloc'],
+      playStoreUrl: 'https://play.google.com/store/apps/details?id=x',
+      inProgress: true,
+    );
+
+    testWidgets('a project added in the admin app shows on the page', (
+      tester,
+    ) async {
+      await open(tester, withProjects: FakeProjects([zoom]));
+      expect(paragraph('Zoom Store Admin'), findsOneWidget);
+      expect(find.text('Flutter · Bloc'), findsOneWidget);
+      expect(find.text('Google Play'), findsOneWidget);
+      expect(find.text('in progress'), findsOneWidget);
+      // The built-in list is only for when Supabase is down.
+      expect(paragraph('Blue HR'), findsNothing);
+    });
+
+    testWidgets('English text fills in for missing Arabic', (tester) async {
+      await open(tester, withProjects: FakeProjects([zoom]), lang: 'ar');
+      expect(paragraph('Zoom Store Admin'), findsOneWidget);
+      expect(find.text('قيد التنفيذ'), findsOneWidget);
+    });
+
+    testWidgets('holds the place while they load', (tester) async {
+      final slow = FakeProjects([zoom])..wait = Completer();
+      await open(tester, withProjects: slow);
+      expect(find.bySemanticsLabel('Loading projects'), findsOneWidget);
+      expect(paragraph('Blue HR'), findsNothing);
+      slow.wait!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(paragraph('Zoom Store Admin'), findsOneWidget);
+    });
+
+    testWidgets('gives up on a slow answer after 6 seconds', (tester) async {
+      final slow = FakeProjects([zoom])..wait = Completer();
+      await open(tester, withProjects: slow);
+      await tester.pump(const Duration(seconds: 7));
+      await tester.pump();
+      expect(paragraph('Blue HR'), findsOneWidget);
+    });
+
+    testWidgets('Supabase down: shows the list from the last visit', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        withProjects: FakeProjects([], true),
+        saved: {
+          'mivo_projects': jsonEncode([zoom.toJson()]),
+        },
+      );
+      expect(paragraph('Zoom Store Admin'), findsOneWidget);
+      expect(paragraph('Blue HR'), findsNothing);
+    });
+
+    testWidgets('the last list is replaced by the new one', (tester) async {
+      await open(
+        tester,
+        withProjects: FakeProjects([zoom]),
+        saved: {
+          'mivo_projects': jsonEncode([
+            const Project(slug: 'old', nameEn: 'Old one').toJson(),
+          ]),
+        },
+      );
+      expect(paragraph('Zoom Store Admin'), findsOneWidget);
+      expect(paragraph('Old one'), findsNothing);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('mivo_projects'), contains('zoom-store-admin'));
+    });
+
+    testWidgets('everything hidden: no section and no link to it', (
+      tester,
+    ) async {
+      await open(tester, withProjects: FakeProjects([]));
+      expect(paragraph("Things I've built"), findsNothing);
+      expect(find.text('Work'), findsNothing);
+      expect(find.text('Play'), findsOneWidget);
+    });
+
+    for (final width in [360.0, 768.0, 1440.0]) {
+      testWidgets('long text fits at ${width.toInt()}px', (tester) async {
+        final long = Project(
+          id: 1,
+          slug: 'long',
+          nameEn: 'A project with quite a long name in it',
+          aboutEn: 'What it does, told at length. ' * 8,
+          stack: const ['Flutter', 'Bloc', 'Dio', 'Odoo API', 'HyperPay'],
+          githubUrl: 'https://github.com/x',
+          appStoreUrl: 'https://apps.apple.com/x',
+          playStoreUrl: 'https://play.google.com/x',
+          websiteUrl: 'https://example.com',
+          inProgress: true,
+        );
+        await open(
+          tester,
+          size: Size(width, 900),
+          withProjects: FakeProjects([long]),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   testWidgets('the language button switches text and direction', (

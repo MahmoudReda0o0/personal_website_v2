@@ -9,6 +9,7 @@ import 'package:mivo/core/custom_widgets/custom_text/custom_text.dart';
 import 'package:mivo/feature/provider/app_provider.dart';
 import 'package:mivo/feature/screen/admin_login_screen.dart';
 import 'package:mivo/feature/screen/custom_links_screen.dart';
+import 'package:mivo/feature/screen/projects_screen.dart';
 import 'package:mivo/website/website_screen.dart';
 import 'package:mivo/feature/supabase_data/s_auth.dart';
 import 'package:provider/provider.dart';
@@ -36,6 +37,15 @@ class QrCreate extends StatelessWidget {
                       await data.getQuestionsData();
                       await data.openQuestionDialog(context, data);
                     },
+                  ),
+                  SizedBox(height: 12.h),
+                  CustomButton(
+                    text: 'Projects',
+                    icon: const Icon(Icons.apps_rounded, size: 20),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ProjectsScreen()),
+                    ),
                   ),
                   SizedBox(height: 12.h),
                   CustomButton(
@@ -172,19 +182,6 @@ class QrCreate extends StatelessWidget {
             value: data.setting.socialMedial,
             onChanged: (val) {
               log('Social toggled: $val');
-            },
-          ),
-          Divider(
-            height: 1,
-            color: AppColors.lightBorder.withValues(alpha: 0.5),
-          ),
-          SizedBox(height: 8.h),
-          _buildSettingToggle(
-            context,
-            label: 'Show Projects',
-            value: data.setting.projects,
-            onChanged: (val) {
-              log('Projects toggled: $val');
             },
           ),
           Divider(

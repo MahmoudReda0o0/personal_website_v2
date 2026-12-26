@@ -51,7 +51,9 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
       final ai = context.read<MivoAiProvider>();
       unawaited(ai.loadStarterQuestions());
       unawaited(ai.loadCustomLink());
-      unawaited(context.read<AppProvider>().initializeApp());
+      final app = context.read<AppProvider>();
+      unawaited(app.initializeApp());
+      unawaited(app.loadProjects());
       // So Mivo doesn't blink the first time his state changes.
       precacheImage(const AssetImage(AppImage.mivoThinking), context);
       precacheImage(const AssetImage(AppImage.mivoSad), context);
@@ -116,6 +118,10 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
   Widget build(BuildContext context) {
     final lang = context.select((MivoAiProvider ai) => ai.visitorLang);
     final compact = MivoLayout.isCompact(MediaQuery.sizeOf(context).width);
+    // Every project hidden from the admin app: no empty section.
+    final hasWork = context.select(
+      (AppProvider app) => app.projects?.isNotEmpty ?? true,
+    );
 
     final page = SiteLanguage(
       lang: lang,
@@ -134,7 +140,7 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
                     info: InspectCatalog.header,
                     child: SiteHeader(
                       onAsk: _goToAsk,
-                      onWork: () => _scrollTo(_workKey),
+                      onWork: hasWork ? () => _scrollTo(_workKey) : null,
                       onPlay: () => _scrollTo(_playKey),
                       onSwitchLanguage: () => context
                           .read<MivoAiProvider>()
@@ -158,14 +164,15 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
                       conversationKey: _conversationKey,
                     ),
                   ),
-                  SiteSection(
-                    key: _workKey,
-                    top: MivoSpace.s4,
-                    child: InspectTarget(
-                      info: InspectCatalog.work,
-                      child: WorkSection(onAsk: _ask),
+                  if (hasWork)
+                    SiteSection(
+                      key: _workKey,
+                      top: MivoSpace.s4,
+                      child: InspectTarget(
+                        info: InspectCatalog.work,
+                        child: WorkSection(onAsk: _ask),
+                      ),
                     ),
-                  ),
                   SiteSection(
                     key: _playKey,
                     top: MivoSpace.s4,

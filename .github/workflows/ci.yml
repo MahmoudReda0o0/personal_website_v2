@@ -27,6 +27,7 @@ jobs:
           cache: true
 
       - run: flutter pub get
+      - run: git diff pubspec.lock # Temporary: to commit the new lock file.
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build web --release --base-href /personal_website_v2/

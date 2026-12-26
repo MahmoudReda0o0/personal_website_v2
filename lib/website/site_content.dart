@@ -1,7 +1,8 @@
-import 'package:flutter/foundation.dart';
+import 'package:mivo/core/model/project.dart';
 
 /// What the website says about Mahmoud that isn't loaded from Supabase.
-/// Edit this file to change the projects or add the photo and CV.
+/// Edit this file to add the photo and CV. Projects are edited in the admin
+/// app, not here.
 class SiteContent {
   SiteContent._();
 
@@ -19,47 +20,34 @@ class SiteContent {
   /// The round photo beside his name shows once it's set.
   static const String photoAsset = '';
 
-  static const List<Project> projects = [
+  /// Shown only when Supabase can't be reached and this browser has no saved
+  /// copy from an earlier visit. The real list is the `projects` table,
+  /// edited from the admin app; it doesn't need to match this one.
+  static const List<Project> fallbackProjects = [
     Project(
+      slug: 'blue-hr',
       nameEn: 'Blue HR',
-      nameAr: 'Blue HR',
       aboutEn: "Tracks workers' daily check-in and check-out.",
       aboutAr: 'يتابع حضور وانصراف العمال يوميًا.',
-      stack: 'Flutter · GetX',
+      stack: ['Flutter', 'GetX'],
     ),
     Project(
+      slug: 'wird',
       nameEn: 'Wird',
       nameAr: 'ورد',
       aboutEn: 'Arabic azkar and prayer-times app.',
       aboutAr: 'تطبيق أذكار ومواقيت صلاة بالعربي.',
-      stack: 'Flutter · Supabase',
+      stack: ['Flutter', 'Bloc', 'Supabase'],
+      githubUrl: 'https://github.com/MahmoudReda0o0/wird',
     ),
     Project(
+      slug: 'mivo',
       nameEn: 'Mivo',
       nameAr: 'ميفو',
       aboutEn: 'This site: an AI CV you can question.',
       aboutAr: 'هذا الموقع: سيرة ذاتية تسألها.',
-      stack: 'Flutter Web · Supabase',
+      stack: ['Flutter Web', 'Supabase'],
+      githubUrl: repoUrl,
     ),
   ];
-}
-
-@immutable
-class Project {
-  const Project({
-    required this.nameEn,
-    required this.nameAr,
-    required this.aboutEn,
-    required this.aboutAr,
-    required this.stack,
-  });
-
-  final String nameEn, nameAr;
-  final String aboutEn, aboutAr;
-
-  /// Shown in mono, the same on both pages.
-  final String stack;
-
-  String name({required bool arabic}) => arabic ? nameAr : nameEn;
-  String about({required bool arabic}) => arabic ? aboutAr : aboutEn;
 }

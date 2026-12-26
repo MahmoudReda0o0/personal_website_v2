@@ -44,6 +44,8 @@ dependencies:
       url: https://github.com/theyakka/qr.flutter.git
   supabase_flutter: ^2.12.4
   shared_preferences: ^2.5.3
+  # Project pictures in the admin app.
+  image_picker: ^1.1.2
   http: ^1.2.2
 
 dev_dependencies:

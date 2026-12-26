@@ -60,12 +60,13 @@ class InspectCatalog {
   static const work = InspectInfo(
     widget: 'WorkSection',
     file: 'lib/website/sections/work_section.dart',
-    en: 'Selected projects. "Ask about it" sends the question to Mivo '
-        'through the same method as the field and the chips, then scrolls to '
-        'the answer.',
-    ar: 'مشاريع مختارة. زرار "اسأل عنه" بيبعت السؤال لميفو من نفس الـ method '
-        'بتاعة الخانة والأسئلة الجاهزة، وبعدين بينزل للرد.',
-    tags: ['LayoutBuilder', 'Provider'],
+    en: 'Projects come from a Supabase table that I edit from my own admin '
+        'app, so a new one shows here without a new build. The last list is '
+        'kept in the browser and shows first on the next visit.',
+    ar: 'المشاريع جاية من جدول في Supabase بعدّله من تطبيق الأدمن بتاعي، '
+        'فأي مشروع جديد بيظهر هنا من غير build جديد. وآخر نسخة بتتحفظ في '
+        'المتصفح وتظهر الأول في الزيارة اللي بعدها.',
+    tags: ['Supabase', 'RLS', 'LayoutBuilder', 'Provider'],
   );
 
   static const input = InspectInfo(

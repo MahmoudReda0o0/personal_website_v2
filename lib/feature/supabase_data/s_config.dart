@@ -13,6 +13,10 @@ class SupabaseConfig {
   static const tableQuestions = 'aiquestions';
   static const tableSuggestedQuestions = 'suggested_questions';
 
+  /// Projects on the website, and the bucket with their pictures.
+  static const tableProjects = 'projects';
+  static const bucketProjectImages = 'project-images';
+
   /// Personal links (?c=code) made from the mobile app.
   static const tableCustomLinks = 'custom_links';
 

@@ -31,6 +31,8 @@ class SiteCopy {
     required this.retry,
     required this.workTitle,
     required this.askAboutIt,
+    required this.inProgress,
+    required this.loadingWork,
     required this.playTitle,
     required this.games,
     required this.difficulty,
@@ -87,7 +89,7 @@ class SiteCopy {
   final String thinking, errorLabel, errorText, errorTextContact, retry;
 
   // Work
-  final String workTitle, askAboutIt;
+  final String workTitle, askAboutIt, inProgress, loadingWork;
 
   // Games
   final String playTitle, games, difficulty, ticTacToe, simonSays;
@@ -140,6 +142,8 @@ class SiteCopy {
     retry: 'Try again',
     workTitle: "Things I've built",
     askAboutIt: 'Ask about it',
+    inProgress: 'in progress',
+    loadingWork: 'Loading projects',
     playTitle: 'Bored? Play against my AI.',
     games: 'Games',
     difficulty: 'Difficulty',
@@ -209,6 +213,8 @@ class SiteCopy {
     retry: 'حاول مرة أخرى',
     workTitle: 'أعمال بنيتها',
     askAboutIt: 'اسأل عنه',
+    inProgress: 'قيد التنفيذ',
+    loadingWork: 'المشاريع بتحمّل',
     playTitle: 'زهقت؟ العب ضد ميفو.',
     games: 'الألعاب',
     difficulty: 'الصعوبة',
