@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mivo/core/app/app_colors.dart';
 import 'package:mivo/core/model/project.dart';
 import 'package:mivo/feature/supabase_data/projects_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -388,6 +389,8 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                   onPressed: _busy ? null : _save,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
                   ),
                   child: const Text('Save'),
                 ),
@@ -574,6 +577,8 @@ class _Pictures extends StatelessWidget {
           ),
         OutlinedButton.icon(
           onPressed: onAdd,
+          // The theme's purple is too dark to read in dark mode.
+          style: OutlinedButton.styleFrom(foregroundColor: scheme.onSurface),
           icon: const Icon(Icons.add_photo_alternate_outlined),
           label: Text(addLabel),
         ),
