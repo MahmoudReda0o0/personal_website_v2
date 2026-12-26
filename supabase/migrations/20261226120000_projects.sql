@@ -102,22 +102,40 @@ create policy "Admin deletes project images"
 on storage.objects for delete to authenticated
 using (bucket_id = 'project-images' and (select public.is_admin()));
 
--- What the site shows today.
+-- The projects to start with. Everything here can be edited, reordered or
+-- hidden from the admin app afterwards.
 insert into public.projects
-  (slug, name_en, name_ar, about_en, about_ar, stack, github_url, sort_order)
+  (slug, name_en, name_ar, about_en, about_ar, role_en, role_ar,
+   story_en, story_ar, stack, github_url, in_progress, is_visible, sort_order)
 values
-  ('blue-hr', 'Blue HR', 'Blue HR',
+  ('wird', 'Wird', 'ورد',
+   'Azkar, prayer times and a qibla compass for Android. It needs no internet.',
+   'أذكار ومواقيت صلاة وبوصلة قبلة على أندرويد، ويعمل بدون إنترنت.',
+   '', '',
+   'The adhan has to sound when nobody opens the app and the phone is on silent. Wird schedules ten days of adhans ahead, renews them every day in the background, and can play them on the alarm volume.',
+   'يجب أن يعمل الأذان حتى لو لم يُفتح التطبيق وكان الهاتف صامتًا. لذلك يجدول ورد أذان عشرة أيام مقدمًا، ويجدده يوميًا في الخلفية، ويمكنه تشغيله على صوت المنبّه.',
+   array['Flutter', 'Bloc', 'Supabase'],
+   'https://github.com/MahmoudReda0o0/wird', false, true, 0),
+  ('blue-hr', 'Blue HR', '',
    'Tracks workers'' daily check-in and check-out.',
    'يتابع حضور وانصراف العمال يوميًا.',
-   array['Flutter', 'GetX'], null, 0),
-  ('wird', 'Wird', 'ورد',
-   'Arabic azkar and prayer-times app.',
-   'تطبيق أذكار ومواقيت صلاة بالعربي.',
-   array['Flutter', 'Bloc', 'Supabase'],
-   'https://github.com/MahmoudReda0o0/wird', 1),
+   'The check-in timer, the notifications list, and the move from setState to GetX controllers.',
+   'عدّاد الحضور، وقائمة الإشعارات، والانتقال من setState إلى GetX.',
+   '', '',
+   array['Flutter', 'GetX'], null, false, true, 1),
+  -- Hidden until he decides to show it: the repo is private.
+  ('zoom-store-admin', 'Zoom Store Admin', '',
+   'The admin app for a men''s fashion store: orders, payments, stock and support.',
+   'تطبيق إدارة متجر أزياء رجالي: الطلبات والمدفوعات والمخزون والدعم.',
+   'Built alone.', 'بنيته وحدي.',
+   'Each admin sees only what their account allows. Home, search and the router all read one permission list, so no screen slips through.',
+   'كل مسؤول يرى ما يسمح به حسابه فقط. الرئيسية والبحث والتنقل تقرأ كلها قائمة صلاحيات واحدة.',
+   array['Flutter', 'Bloc', 'Dio'], null, true, false, 2),
   ('mivo', 'Mivo', 'ميفو',
    'This site: an AI CV you can question.',
    'هذا الموقع: سيرة ذاتية تسألها.',
+   '', '', '', '',
    array['Flutter Web', 'Supabase'],
-   'https://github.com/MahmoudReda0o0/personal_website_v2/tree/main', 2)
+   'https://github.com/MahmoudReda0o0/personal_website_v2/tree/main',
+   false, true, 3)
 on conflict (slug) do nothing;
