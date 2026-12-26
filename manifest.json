@@ -1,0 +1,35 @@
+{
+    "name": "Mahmoud Reda · Flutter developer",
+    "short_name": "Mivo",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#111214",
+    "theme_color": "#111214",
+    "description": "Ask Mivo, my AI assistant, about my work instead of reading a CV.",
+    "orientation": "any",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
