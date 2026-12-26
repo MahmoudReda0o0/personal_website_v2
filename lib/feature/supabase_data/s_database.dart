@@ -27,7 +27,7 @@ class SupabaseDatabase {
   Future<SocialMedia?> getSocialMedia() async {
     final response = await supabase
         .from(SupabaseConfig.tableSocialMedia)
-        .select()
+        .select(SocialMedia.columns)
         .limit(1);
     return response.isEmpty ? null : SocialMedia.fromJson(response.first);
   }

@@ -1,15 +1,17 @@
 /// Mahmoud's public links, from the `social_media` table.
 /// An empty value means "don't show it".
 class SocialMedia {
+  /// The columns visitors may read. The table is closed to them otherwise,
+  /// so asking for `*` fails.
+  static const String columns = 'whats_app, linkedin, github, email';
+
   final String whatsapp;
-  final String facebook;
   final String linkedin;
   final String github;
   final String email;
 
   const SocialMedia({
     this.whatsapp = '',
-    this.facebook = '',
     this.linkedin = '',
     this.github = '',
     this.email = '',
@@ -19,7 +21,6 @@ class SocialMedia {
     String read(String key) => (json[key] ?? '').toString().trim();
     return SocialMedia(
       whatsapp: read('whats_app'),
-      facebook: read('facebook'),
       linkedin: read('linkedin'),
       github: read('github'),
       email: read('email'),

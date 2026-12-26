@@ -23,6 +23,18 @@ void main() {
       expect(url('wa.me/201000000000'), 'https://wa.me/201000000000');
     });
 
+    test('asks for exactly the columns it shows', () {
+      final row = SocialMedia.fromJson({
+        for (final column in SocialMedia.columns.split(', '))
+          column: 'someone@example.com/$column',
+      });
+      expect(row.whatsappUrl, endsWith('/whats_app'));
+      expect(row.linkedinUrl, endsWith('/linkedin'));
+      expect(row.githubUrl, endsWith('/github'));
+      expect(row.emailUrl, endsWith('/email'));
+      expect(SocialMedia.columns.split(', '), hasLength(4));
+    });
+
     test('reads a row with missing and null columns', () {
       final row = SocialMedia.fromJson({'linkedin': null, 'github': ' x.y/z '});
       expect(row.linkedinUrl, isNull);
