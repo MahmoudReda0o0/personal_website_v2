@@ -129,7 +129,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           [] => const _Message(
             text: 'No projects yet, so the section is hidden on the website.',
           ),
-          final projects? => ReorderableListView.builder(
+          final projects => ReorderableListView.builder(
             // Room for the button under the last row.
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
             buildDefaultDragHandles: false,
