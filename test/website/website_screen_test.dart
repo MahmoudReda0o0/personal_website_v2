@@ -13,6 +13,7 @@ import 'package:mivo/core/widgets/mivo_widgets.dart';
 import 'package:mivo/feature/provider/ai_provider.dart';
 import 'package:mivo/feature/provider/app_provider.dart';
 import 'package:mivo/feature/supabase_data/s_function.dart';
+import 'package:mivo/website/sections/intro_section.dart';
 import 'package:mivo/website/website_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -125,7 +126,13 @@ void main() {
       find.text('// FLUTTER DEVELOPER · MANSOURA, EGYPT'),
       findsOneWidget,
     );
-    expect(find.text('GitHub'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(IntroSection),
+        matching: find.text('GitHub'),
+      ),
+      findsOneWidget,
+    );
     // No link, no button.
     expect(find.text('LinkedIn'), findsNothing);
     expect(find.text('WhatsApp'), findsNothing);
